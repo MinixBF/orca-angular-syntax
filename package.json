@@ -1,0 +1,16 @@
+{
+  "name": "orca-angular-syntax",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Angular template highlighting plugin for Orca",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs --check && node --test"
+  },
+  "devDependencies": {
+    "@shikijs/vscode-textmate": "10.1.0",
+    "vscode-oniguruma": "2.0.1"
+  }
+}

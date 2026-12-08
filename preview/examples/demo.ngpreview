@@ -1,0 +1,41 @@
+<!-- Manual highlighting fixture, not an application. -->
+@let total = items().length;
+
+<header class="toolbar" [class.compact]="isCompact()" (click)="toggle($event)">
+  <h1 i18n>{{ title | uppercase }} ({{ total }})</h1>
+  <app-search [(query)]="query" (queryChange)="search($event)" #searchBox />
+</header>
+
+@if (user(); as u) {
+  <p>Hello {{ u.name }}, you have {{ u.unread ?? 0 }} new messages.</p>
+} @else if (loading()) {
+  <app-spinner size="small" />
+} @else {
+  <button type="button" (click)="login()" [disabled]="!ready">Sign in</button>
+}
+
+<ul>
+  @for (item of items(); track item.id; let i = $index, last = $last) {
+    <li [attr.data-index]="i" [style.font-weight]="last ? 'bold' : null">
+      {{ i + 1 }}. {{ item.label }} — {{ item.price | currency: 'EUR' }}
+    </li>
+  } @empty {
+    <li>No items yet.</li>
+  }
+</ul>
+
+@switch (mode) {
+  @case ('grid') { <app-grid [items]="items()" /> }
+  @default { <app-list [items]="items()" /> }
+}
+
+@defer (on viewport; prefetch on idle) {
+  <app-heavy-chart [data]="chartData" />
+} @placeholder (minimum 500ms) {
+  <p>Chart loading…</p>
+}
+
+<ng-container *ngIf="legacy; else modern">
+  <div *ngFor="let row of rows; trackBy: trackRow">{{ row }}</div>
+</ng-container>
+<ng-template #modern><span>Modern</span></ng-template>

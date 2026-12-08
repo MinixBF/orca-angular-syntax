@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "angular-syntax",
+  "name": "Angular Syntax",
+  "version": "0.1.0",
+  "description": "Angular template highlighting for .component.html files: control flow blocks, bindings, interpolation and pipes.",
+  "author": {
+    "name": "MinixBF",
+    "url": "https://github.com/MinixBF"
+  },
+  "repository": "https://github.com/MinixBF/orca-angular-syntax",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "capabilities": [],
+  "contributes": {
+    "syntaxes": [
+      {
+        "id": "angular-html",
+        "title": "Angular Template",
+        "scopeName": "text.html.angular",
+        "path": "syntaxes/angular-html.tmLanguage.json",
+        "configuration": "syntaxes/language-configuration.json",
+        "extensions": [
+          ".component.html"
+        ]
+      }
+    ]
+  }
+}

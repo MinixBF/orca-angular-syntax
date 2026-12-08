@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "angular-syntax-preview",
+  "name": "Angular Syntax (preview)",
+  "version": "0.1.0",
+  "description": "Development preview of Angular Syntax on .ngpreview files. Not for release.",
+  "author": {
+    "name": "MinixBF",
+    "url": "https://github.com/MinixBF"
+  },
+  "repository": "https://github.com/MinixBF/orca-angular-syntax",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "capabilities": [],
+  "contributes": {
+    "syntaxes": [
+      {
+        "id": "angular-html-preview",
+        "title": "Angular Template",
+        "scopeName": "text.html.angular",
+        "path": "syntaxes/angular-html.tmLanguage.json",
+        "configuration": "syntaxes/language-configuration.json",
+        "extensions": [
+          ".ngpreview"
+        ]
+      }
+    ]
+  }
+}

@@ -4,8 +4,8 @@
   "execution": "data",
   "id": "angular-syntax-preview",
   "name": "Angular Syntax (preview)",
-  "version": "0.1.0",
-  "description": "Development preview of Angular Syntax on .ngpreview files. Not for release.",
+  "version": "0.2.0",
+  "description": "Development preview of Angular Syntax on .ngpreview and .ngpreview-ts files. Not for release.",
   "author": {
     "name": "MinixBF",
     "url": "https://github.com/MinixBF"
@@ -27,6 +27,30 @@
         "extensions": [
           ".ngpreview"
         ]
+      },
+      {
+        "id": "angular-ts-preview",
+        "title": "Angular TypeScript",
+        "scopeName": "source.ts",
+        "path": "syntaxes/angular-ts.tmLanguage.json",
+        "configuration": "syntaxes/ts-language-configuration.json",
+        "extensions": [
+          ".ngpreview-ts"
+        ]
+      }
+    ],
+    "newFiles": [
+      {
+        "id": "demo-template",
+        "title": "Angular template example",
+        "extension": ".ngpreview",
+        "template": "examples/demo.ngpreview"
+      },
+      {
+        "id": "demo-component",
+        "title": "Angular component example",
+        "extension": ".ngpreview-ts",
+        "template": "examples/demo.ngpreview-ts"
       }
     ]
   }

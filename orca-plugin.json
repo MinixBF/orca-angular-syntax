@@ -4,8 +4,8 @@
   "execution": "data",
   "id": "angular-syntax",
   "name": "Angular Syntax",
-  "version": "0.1.0",
-  "description": "Angular template highlighting for .component.html files: control flow blocks, bindings, interpolation and pipes.",
+  "version": "0.2.0",
+  "description": "Angular highlighting: templates (.component.html) and components (.component.ts) with inline templates, styles and host bindings.",
   "author": {
     "name": "MinixBF",
     "url": "https://github.com/MinixBF"
@@ -26,6 +26,17 @@
         "configuration": "syntaxes/language-configuration.json",
         "extensions": [
           ".component.html"
+        ]
+      },
+      {
+        "id": "angular-ts",
+        "title": "Angular TypeScript",
+        "scopeName": "source.ts",
+        "path": "syntaxes/angular-ts.tmLanguage.json",
+        "configuration": "syntaxes/ts-language-configuration.json",
+        "extensions": [
+          ".component.ts",
+          ".directive.ts"
         ]
       }
     ]

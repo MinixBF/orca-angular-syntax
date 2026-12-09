@@ -37,34 +37,18 @@
         "extensions": [
           ".ngpreview-ts"
         ]
-      },
-      {
-        "id": "angular-css-preview",
-        "title": "CSS (Angular embedded)",
-        "scopeName": "source.css",
-        "path": "syntaxes/angular-css.tmLanguage.json",
-        "configuration": "syntaxes/css-language-configuration.json",
-        "extensions": []
-      },
-      {
-        "id": "angular-scss-preview",
-        "title": "SCSS (Angular embedded)",
-        "scopeName": "source.css.scss",
-        "path": "syntaxes/angular-scss.tmLanguage.json",
-        "configuration": "syntaxes/css-language-configuration.json",
-        "extensions": []
       }
     ],
     "newFiles": [
       {
         "id": "demo-template",
-        "title": "Angular template demo",
+        "title": "Angular template example",
         "extension": ".ngpreview",
         "template": "examples/demo.ngpreview"
       },
       {
         "id": "demo-component",
-        "title": "Angular component demo",
+        "title": "Angular component example",
         "extension": ".ngpreview-ts",
         "template": "examples/demo.ngpreview-ts"
       }

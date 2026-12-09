@@ -28,7 +28,9 @@ cd preview
 orca plugin dev watch .
 ```
 
-Then open `preview/examples/demo.ngpreview` or `demo.ngpreview-ts` in Orca. Ctrl-C unloads it.
+Then click **Create** next to *Angular template example* or *Angular component example* on the
+plugin page (also in the + menu), or open any `.ngpreview` / `.ngpreview-ts` file. Ctrl-C unloads
+it. The released plugin has no example entries, so nothing is added to your + menu.
 
 ## Install (once Orca allows it)
 
@@ -71,9 +73,10 @@ places their injection selectors target:
   with code outside decorators, so the rules a decorator reaches are copied and only the copies
   get the injection.
 
-Four syntaxes ship: `angular-html` (`text.html.angular`), `angular-ts` (`source.ts`), and two
-embedded-only grammars with no file suffix, `angular-css` (`source.css`) and `angular-scss`
-(`source.css.scss`). SassDoc tags in `///` comments are not colored (the comment is).
+Two syntaxes ship: `angular-html` (`text.html.angular`) and `angular-ts` (`source.ts`). The CSS
+and SCSS grammars are merged into them (`css-` and `scss-` keys) rather than shipped as syntaxes
+of their own, which Orca would list on the plugin page with no file to open. SassDoc tags in
+`///` comments are not colored (the comment is).
 
 Two upstream includes that point to missing repository keys (`#decorator`,
 `#support-function-call-identifiers` in `expression.json`) are dropped: VS Code ignores them,

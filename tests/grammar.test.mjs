@@ -72,15 +72,13 @@ test('manifests: Angular suffixes for release, unprotected suffixes for the prev
   const extensions = Object.fromEntries(manifest.contributes.syntaxes.map((s) => [s.id, s.extensions]))
   assert.deepEqual(extensions, {
     'angular-html': ['.component.html'],
-    'angular-ts': ['.component.ts', '.directive.ts'],
-    'angular-css': [],
-    'angular-scss': []
+    'angular-ts': ['.component.ts', '.directive.ts']
   })
   const preview = readJson('preview/orca-plugin.json')
   assert.notEqual(preview.id, manifest.id)
   assert.deepEqual(
     preview.contributes.syntaxes.map((s) => s.extensions),
-    [['.ngpreview'], ['.ngpreview-ts'], [], []]
+    [['.ngpreview'], ['.ngpreview-ts']]
   )
   for (const newFile of preview.contributes.newFiles) {
     const template = readFileSync(new URL(`preview/${newFile.template}`, root))

@@ -38,22 +38,6 @@
           ".component.ts",
           ".directive.ts"
         ]
-      },
-      {
-        "id": "angular-css",
-        "title": "CSS (Angular embedded)",
-        "scopeName": "source.css",
-        "path": "syntaxes/angular-css.tmLanguage.json",
-        "configuration": "syntaxes/css-language-configuration.json",
-        "extensions": []
-      },
-      {
-        "id": "angular-scss",
-        "title": "SCSS (Angular embedded)",
-        "scopeName": "source.css.scss",
-        "path": "syntaxes/angular-scss.tmLanguage.json",
-        "configuration": "syntaxes/css-language-configuration.json",
-        "extensions": []
       }
     ]
   }

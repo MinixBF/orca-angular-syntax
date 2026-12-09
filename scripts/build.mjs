@@ -80,10 +80,36 @@ function rewriter(prefix, repository, external) {
 function merge(grammar, file, prefix, external) {
   const source = read(file)
   const rewrite = rewriter(prefix, source.repository ?? {}, external)
-  grammar.repository[`${prefix}root`] = { patterns: clean(source.patterns, rewrite) }
-  for (const [key, rule] of Object.entries(source.repository ?? {})) {
-    grammar.repository[`${prefix}${key}`] = clean(rule, rewrite)
+  const add = (key, rule) => {
+    if (Object.hasOwn(grammar.repository, key)) throw new Error(`Repository key clash: ${key}`)
+    grammar.repository[key] = rule
   }
+  add(`${prefix}root`, { patterns: clean(source.patterns, rewrite) })
+  for (const [key, rule] of Object.entries(source.repository ?? {})) {
+    add(`${prefix}${key}`, clean(rule, rewrite))
+  }
+}
+
+// ---- Styles: CSS (<style>) and SCSS (inline `styles:`, which Angular marks as SCSS) ----
+//
+// Merged into the grammars that embed them rather than shipped as syntaxes of their own: a
+// syntax with no file suffix would still be listed on the plugin page, and Orca keeps its own
+// CSS and SCSS for .css/.scss files anyway.
+
+const CSS = '#css-root'
+const SCSS = '#scss-root'
+
+function mergeCss(grammar) {
+  merge(grammar, 'vendor/vscode-css/css.tmLanguage.json', 'css-', () => undefined)
+}
+
+function mergeScss(grammar) {
+  merge(grammar, 'vendor/vscode-scss/scss.tmLanguage.json', 'scss-', (scope, key) => {
+    if (scope === CSS_SCOPE && key) return `#css-${key}`
+    // SassDoc inside `///` comments: the comment keeps its color, the tags stay plain.
+    if (scope === 'source.sassdoc' && !key) return DROP
+    return undefined
+  })
 }
 
 const isComment = (rule) => /(^|\s)comment\./.test(`${rule.name ?? ''} ${rule.contentName ?? ''}`)
@@ -116,12 +142,12 @@ const HTML_SCOPES = new Set(['text.html', 'text.html.basic', 'text.html.derivati
 
 export function buildHtmlGrammar() {
   const html = read('vendor/vscode-html/html.tmLanguage.json')
-  // Embedded CSS uses the plugin's CSS grammar; <script> uses its TypeScript grammar, which
+  // <style> uses the merged CSS rules; <script> uses the plugin's TypeScript grammar, which
   // also reads JavaScript.
   const htmlInclude = (include) => {
     if (include === 'text.html.basic') return '$self'
     if (include.startsWith('#') || include === '$self' || include === '$base') return include
-    if (include === 'source.css') return CSS_SCOPE
+    if (include === 'source.css') return CSS
     if (include === 'source.js') return TS_SCOPE
     throw new Error(`Unknown external include ${include}`)
   }
@@ -155,6 +181,7 @@ export function buildHtmlGrammar() {
       return target && `#${target}${key ?? 'root'}`
     })
   }
+  mergeCss(grammar)
   // `$base` in an Angular grammar is the HTML document.
   return JSON.parse(JSON.stringify(grammar).replaceAll('"include":"$base"', '"include":"$self"'))
 }
@@ -216,7 +243,7 @@ export function buildTsGrammar() {
 
   const tsExternal = (scope, key) => {
     if (scope === 'source.ts' && !key) return `#${DECORATOR}root`
-    if (scope === 'source.css.scss' && !key) return SCSS_SCOPE
+    if (scope === SCSS_SCOPE && !key) return SCSS
     // The HTML grammar already starts with interpolation, so `template.ng` adds nothing.
     if (scope === 'template.ng' && !key) return DROP
     if (scope === 'text.html.derivative' && !key) return HTML_SCOPE
@@ -226,37 +253,9 @@ export function buildTsGrammar() {
   merge(grammar, 'vendor/angular/inline-template.json', 'ng-inline-template-', tsExternal)
   merge(grammar, 'vendor/angular/inline-styles.json', 'ng-inline-styles-', tsExternal)
   merge(grammar, 'vendor/angular/host-object-literal.json', 'ng-host-', tsExternal)
+  mergeCss(grammar)
+  mergeScss(grammar)
   return grammar
-}
-
-// ---- source.css: embedded only (inline styles, <style>) ----
-
-export function buildCssGrammar() {
-  const css = read('vendor/vscode-css/css.tmLanguage.json')
-  const own = (include) => include
-  return {
-    scopeName: CSS_SCOPE,
-    patterns: clean(css.patterns, own),
-    repository: Object.fromEntries(Object.entries(css.repository).map(([k, v]) => [k, clean(v, own)]))
-  }
-}
-
-// ---- source.css.scss: embedded only (inline `styles:`, which Angular marks as SCSS) ----
-
-export function buildScssGrammar() {
-  const scss = read('vendor/vscode-scss/scss.tmLanguage.json')
-  const include = (value) => {
-    if (value.startsWith('#') || value === '$self' || value === '$base') return value
-    if (value.startsWith(`${CSS_SCOPE}#`)) return value
-    // SassDoc inside `///` comments: the comment keeps its color, the tags stay plain.
-    if (value === 'source.sassdoc') return DROP
-    throw new Error(`Unknown external include ${value}`)
-  }
-  return {
-    scopeName: SCSS_SCOPE,
-    patterns: clean(scss.patterns, include),
-    repository: Object.fromEntries(Object.entries(scss.repository).map(([k, v]) => [k, clean(v, include)]))
-  }
 }
 
 // ---- Language configurations ----
@@ -283,13 +282,6 @@ export const TS_CONFIGURATION = {
   surroundingPairs: [...PAIRS, { open: '`', close: '`' }, { open: '<', close: '>' }]
 }
 
-export const CSS_CONFIGURATION = {
-  comments: { blockComment: ['/*', '*/'] },
-  brackets: [['{', '}'], ['[', ']'], ['(', ')']],
-  autoClosingPairs: PAIRS,
-  surroundingPairs: PAIRS
-}
-
 // ---- Outputs ----
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`
@@ -299,20 +291,15 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`
 // HTML and TypeScript languages.
 const PREVIEW_EXTENSIONS = {
   'angular-html': ['.ngpreview'],
-  'angular-ts': ['.ngpreview-ts'],
-  'angular-css': [],
-  'angular-scss': []
+  'angular-ts': ['.ngpreview-ts']
 }
 
 export function outputs() {
   const files = {
     'syntaxes/angular-html.tmLanguage.json': json(buildHtmlGrammar()),
     'syntaxes/angular-ts.tmLanguage.json': json(buildTsGrammar()),
-    'syntaxes/angular-css.tmLanguage.json': json(buildCssGrammar()),
-    'syntaxes/angular-scss.tmLanguage.json': json(buildScssGrammar()),
     'syntaxes/language-configuration.json': json(HTML_CONFIGURATION),
-    'syntaxes/ts-language-configuration.json': json(TS_CONFIGURATION),
-    'syntaxes/css-language-configuration.json': json(CSS_CONFIGURATION)
+    'syntaxes/ts-language-configuration.json': json(TS_CONFIGURATION)
   }
   const manifest = read('orca-plugin.json')
   const preview = {
@@ -328,17 +315,18 @@ export function outputs() {
         extensions: PREVIEW_EXTENSIONS[s.id]
       })),
       // "Try it" on a syntax opens an empty untitled file; a new file with a template opens the
-      // demo instead (Orca's plugin-try-action.ts picks `newFiles` first). Also in the + menu.
+      // example instead (Orca's plugin-try-action.ts picks `newFiles` first). Preview only: in
+      // the released plugin they would sit in everyone's + menu for good.
       newFiles: [
         {
           id: 'demo-template',
-          title: 'Angular template demo',
+          title: 'Angular template example',
           extension: '.ngpreview',
           template: 'examples/demo.ngpreview'
         },
         {
           id: 'demo-component',
-          title: 'Angular component demo',
+          title: 'Angular component example',
           extension: '.ngpreview-ts',
           template: 'examples/demo.ngpreview-ts'
         }

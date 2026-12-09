@@ -1,28 +1,34 @@
 # Angular Syntax for Orca
 
-Angular template highlighting for `*.component.html` files in Orca 1.4.246 or newer:
-control flow blocks (`@if`, `@for`, `@switch`, `@defer`, `@let`), `{{ }}` interpolation,
-property, event and two-way bindings, structural directives (`*ngIf`) and pipes.
+Angular highlighting in Orca 1.4.246 or newer, with the same grammars as the official Angular
+extension for VS Code (angular/vscode-ng-language-service):
 
-Highlighting only: no completions, diagnostics or language service. The plugin uses the `data`
-execution profile, requests no capabilities and runs no code.
+- **Templates** (`*.component.html`): control flow blocks (`@if`, `@for`, `@switch`, `@defer`,
+  `@let`), `{{ }}` interpolation, property, event and two-way bindings, structural directives
+  (`*ngIf`), pipes, and CSS/JavaScript in `<style>`/`<script>`.
+- **Components and directives** (`*.component.ts`, `*.directive.ts`): full TypeScript, plus
+  inline `template:` (everything above), inline `styles:` (SCSS) and `host:` bindings.
 
-> **Current Orca limitation.** Orca keeps its own HTML language for every file it opens as HTML,
-> so a plugin cannot color `.component.html` yet (`canPluginSyntaxReplaceCoreLanguage`,
-> stablyai/orca#36468). Until Orca lets a more specific suffix win, use the preview plugin below
-> to see the colors. Upstream request: _issue link to come_.
+Highlighting only: no completions, diagnostics or language service (those come from Angular's
+language server, which an Orca plugin cannot run). The plugin uses the `data` execution
+profile, requests no capabilities and runs no code.
+
+> **Current Orca limitation.** Orca keeps its own HTML and TypeScript languages for every file it
+> opens as HTML or TypeScript, so a plugin cannot color `.component.html` or `.component.ts` yet
+> (`canPluginSyntaxReplaceCoreLanguage`, stablyai/orca#36468). Until Orca lets a more specific
+> suffix win, use the preview plugin below to see the colors. Upstream request: _issue link to come_.
 
 ## Try it (preview)
 
-`preview/` is a second plugin with the same grammar on the `.ngpreview` suffix, which Orca does
-not protect. With Orca running:
+`preview/` is a second plugin with the same grammars on suffixes Orca does not protect:
+`.ngpreview` (template) and `.ngpreview-ts` (component). With Orca running:
 
 ```sh
 cd preview
 orca plugin dev watch .
 ```
 
-Then open `preview/examples/demo.ngpreview` in Orca. Ctrl-C unloads it.
+Then open `preview/examples/demo.ngpreview` or `demo.ngpreview-ts` in Orca. Ctrl-C unloads it.
 
 ## Install (once Orca allows it)
 
@@ -38,21 +44,36 @@ Then open `preview/examples/demo.ngpreview` in Orca. Ctrl-C unloads it.
 | Expressions | functions, properties, operators, `?.`, `??`, strings, numbers, pipes with arguments |
 | Interpolation | `{{ }}` in text and in attribute values |
 | HTML | the full VS Code HTML grammar, custom elements such as `<app-row>` included |
+| Inline template | `` template: `...` `` (also `'...'`, `"..."`, parenthesized) in `@Component` |
+| Inline styles | `` styles: `...` `` and `styles: ['...']`, as SCSS |
+| Host bindings | `host: { '(click)': 'toggle()', '[class.on]': 'on', role: 'button' }` |
 
-Not covered: inline `template:` strings in `.component.ts` (Orca protects TypeScript too), CSS and
-JavaScript inside `<style>`/`<script>` (left plain: Orca resolves no grammar outside the plugin),
-template references (`#ref`) are colored as plain attributes, as in VS Code.
+The result is checked against Angular's own grammar tests (`vendor/angular/test-data`): every
+Angular scope their snapshots expect is produced, in all eight test files. One known difference:
+their snapshot colors a `template:` key inside a `//` comment because their test runs without a
+real TypeScript grammar; VS Code and this plugin leave it a comment.
 
-## How the grammar is built
+`template:` keys outside a decorator stay ordinary TypeScript strings. As in VS Code, a host
+binding is recognized only at the start of its entry, so write one per line.
 
-Orca keeps only `scopeName`, `patterns` and `repository` from a plugin grammar, so Angular's
-upstream grammars, which are injections, cannot be shipped as they are. `scripts/build.mjs`
-merges them into the VS Code HTML grammar at the places their injection selectors target:
+## How the grammars are built
+
+Orca keeps only `scopeName`, `patterns` and `repository` from a plugin grammar and resolves
+includes only between the plugin's own syntaxes, so Angular's grammars, which are injections,
+cannot be shipped as they are. `scripts/build.mjs` merges them into VS Code's grammars at the
+places their injection selectors target:
 
 - `{{ }}` interpolation (`L:text.html -comment`): at the front of every HTML context except comments.
 - Bindings (`L:text.html#meta.tag`): at the front of every start and end tag context.
 - Blocks and `@let` (`... -meta.tag -source.css -source.js`): at the top level, and in block bodies
   through `$self`.
+- Inline template, styles and host (`L:meta.decorator.ts -comment`): TypeScript's rules are shared
+  with code outside decorators, so the rules a decorator reaches are copied and only the copies
+  get the injection.
+
+Four syntaxes ship: `angular-html` (`text.html.angular`), `angular-ts` (`source.ts`), and two
+embedded-only grammars with no file suffix, `angular-css` (`source.css`) and `angular-scss`
+(`source.css.scss`). SassDoc tags in `///` comments are not colored (the comment is).
 
 Two upstream includes that point to missing repository keys (`#decorator`,
 `#support-function-call-identifiers` in `expression.json`) are dropped: VS Code ignores them,
@@ -61,10 +82,13 @@ hand; edit the build script or the vendored sources and rebuild.
 
 Sources, pinned in `vendor/`:
 
-- Angular grammars: angular/vscode-ng-language-service `syntaxes/` at
-  `64b23febe62342ed155b170dc1f7ae5b31a2a141` (MIT).
-- HTML grammar: microsoft/vscode `extensions/html/syntaxes/html.tmLanguage.json` at
-  `45324363153075dab0482312ae24d8c068d81e4f` (MIT).
+| Grammar | Repository and path | Commit |
+| --- | --- | --- |
+| Angular (8 grammars + tests) | angular/vscode-ng-language-service `syntaxes/` | `64b23febe62342ed155b170dc1f7ae5b31a2a141` |
+| HTML | microsoft/vscode `extensions/html/syntaxes/html.tmLanguage.json` | `45324363153075dab0482312ae24d8c068d81e4f` |
+| TypeScript | microsoft/vscode `extensions/typescript-basics/syntaxes/TypeScript.tmLanguage.json` | `210541906e5a96ab39f9c753f921b1bd35f4138b` |
+| CSS | microsoft/vscode `extensions/css/syntaxes/css.tmLanguage.json` | `af600487b1e94374d9f48f57cbf2cad24656b07f` |
+| SCSS | microsoft/vscode `extensions/scss/syntaxes/scss.tmLanguage.json` | `cf8d61ebd2f022f4ce8280171f0360d1fe0a206d` |
 
 ## Development
 
@@ -73,13 +97,16 @@ Node 22 or newer.
 ```sh
 npm install          # dev only: the TextMate engine and Oniguruma, same as Orca's
 npm run build        # regenerate syntaxes/ and preview/
-npm test             # generated files up to date + Orca limits + real tokenization tests
+npm test             # generated files up to date + Orca limits + upstream tests + real tokenization
 orca plugin validate . --json
-node scripts/dump.mjs examples/demo.component.html   # tokens and scopes, by eye
+node tests/upstream.mjs                              # upstream test report, file by file
+node scripts/dump.mjs examples/demo.component.ts     # tokens and scopes, by eye
+node scripts/render.mjs examples/demo.component.ts > demo.html   # colored preview
 ```
 
 The tests tokenize with `@shikijs/vscode-textmate` and `vscode-oniguruma`, the engine Orca's
-plugin grammar worker uses, under Orca's per-line limits (1,000 characters, 50 ms).
+plugin grammar worker uses, with only the plugin's grammars and under Orca's per-line limits
+(1,000 characters, 50 ms).
 
 ## License
 

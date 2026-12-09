@@ -2,7 +2,7 @@
 // and a dark palette, to look at the result without Orca.
 //   node scripts/render.mjs examples/demo.component.html > demo.html
 import { readFileSync } from 'node:fs'
-import { tokenize } from '../tests/harness.mjs'
+import { HTML, TS, tokenize } from '../tests/harness.mjs'
 
 const RULES = [
   ['comment', 'comment'], ['string.regexp', 'regexp'], ['string', 'string'],
@@ -39,7 +39,7 @@ function tokenType(scopes) {
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const file = process.argv[2] ?? 'examples/demo.component.html'
-const tokens = await tokenize(readFileSync(file, 'utf8'))
+const tokens = await tokenize(readFileSync(file, 'utf8'), /\.ts$|-ts$/.test(file) ? TS : HTML)
 let line = 1
 let html = ''
 for (const t of tokens) {

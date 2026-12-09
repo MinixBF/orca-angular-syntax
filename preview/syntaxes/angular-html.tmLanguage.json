@@ -195,7 +195,7 @@
                         "1": {
                           "patterns": [
                             {
-                              "include": "source.js"
+                              "include": "source.ts"
                             }
                           ]
                         }
@@ -216,7 +216,7 @@
                             "0": {
                               "patterns": [
                                 {
-                                  "include": "source.js"
+                                  "include": "source.ts"
                                 }
                               ]
                             }
@@ -277,7 +277,7 @@
                             "0": {
                               "patterns": [
                                 {
-                                  "include": "source.js"
+                                  "include": "source.ts"
                                 }
                               ]
                             }
@@ -2099,7 +2099,7 @@
                               }
                             },
                             {
-                              "include": "source.js"
+                              "include": "source.ts"
                             }
                           ]
                         }

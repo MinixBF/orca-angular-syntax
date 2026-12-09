@@ -82,6 +82,10 @@ test('manifests: Angular suffixes for release, unprotected suffixes for the prev
     preview.contributes.syntaxes.map((s) => s.extensions),
     [['.ngpreview'], ['.ngpreview-ts'], [], []]
   )
+  for (const newFile of preview.contributes.newFiles) {
+    const template = readFileSync(new URL(`preview/${newFile.template}`, root))
+    assert.ok(template.byteLength > 0 && template.byteLength <= 256 * 1024, newFile.template)
+  }
 })
 
 test('language configurations respect Orca literal limits', () => {

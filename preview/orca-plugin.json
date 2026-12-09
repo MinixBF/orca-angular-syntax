@@ -54,6 +54,20 @@
         "configuration": "syntaxes/css-language-configuration.json",
         "extensions": []
       }
+    ],
+    "newFiles": [
+      {
+        "id": "demo-template",
+        "title": "Angular template demo",
+        "extension": ".ngpreview",
+        "template": "examples/demo.ngpreview"
+      },
+      {
+        "id": "demo-component",
+        "title": "Angular component demo",
+        "extension": ".ngpreview-ts",
+        "template": "examples/demo.ngpreview-ts"
+      }
     ]
   }
 }

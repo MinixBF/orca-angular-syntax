@@ -326,7 +326,23 @@ export function outputs() {
         ...s,
         id: `${s.id}-preview`,
         extensions: PREVIEW_EXTENSIONS[s.id]
-      }))
+      })),
+      // "Try it" on a syntax opens an empty untitled file; a new file with a template opens the
+      // demo instead (Orca's plugin-try-action.ts picks `newFiles` first). Also in the + menu.
+      newFiles: [
+        {
+          id: 'demo-template',
+          title: 'Angular template demo',
+          extension: '.ngpreview',
+          template: 'examples/demo.ngpreview'
+        },
+        {
+          id: 'demo-component',
+          title: 'Angular component demo',
+          extension: '.ngpreview-ts',
+          template: 'examples/demo.ngpreview-ts'
+        }
+      ]
     }
   }
   delete preview.cover
